@@ -13,6 +13,10 @@ ENTRY = "Shipped: the feature nobody asked for. Working on: the bug I introduced
 
 MAX_CHARS = 160
 
+# The line must read as a real standup update: one slot for what shipped,
+# one for what is in progress, one for what blocks it.
+SLOTS = ("Shipped:", "Working on:", "Blocked by:")
+
 
 def main() -> None:
     text = ENTRY
@@ -22,6 +26,8 @@ def main() -> None:
         raise SystemExit("entry must not be only whitespace")
     if "\n" in text or "\r" in text:
         raise SystemExit("entry must be a single line")
+    if any(slot not in text for slot in SLOTS):
+        raise SystemExit("entry must carry all three standup slots")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text + "\n")
